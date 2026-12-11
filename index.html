@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e3022">
+  <title>Nutmeg Aerial Media — See Everything</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f2e8d5;
+      --ink:   #1e3022;
+      --gold:  #e8536a;
+      --card-bg: #f7f0e3;
+      --portal-radius: 121px;
+      --lens-x: 50%;
+      --lens-y: 67.1%;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: auto; }
+    body {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: "Outfit", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* ─── HERO ───────────────────────────────────────────────────────── */
+    .hero {
+      height: 100svh;
+      min-height: 650px;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--paper);
+    }
+    .portal-footage {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transform: scale(1.12);
+      transform-origin: 47.8% 47.4%;
+      will-change: transform;
+    }
+    .paper-window {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .paper-window rect { fill: var(--paper); }
+    .drone {
+      position: absolute;
+      z-index: 2;
+      width: min(95.7vw, 1600px);
+      height: auto;
+      left: 50%;
+      top: 13.5%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      -webkit-mask-image: radial-gradient(
+        circle at var(--lens-x) var(--lens-y),
+        transparent 0,
+        transparent var(--portal-radius),
+        #000 calc(var(--portal-radius) + 1px)
+      );
+      mask-image: radial-gradient(
+        circle at var(--lens-x) var(--lens-y),
+        transparent 0,
+        transparent var(--portal-radius),
+        #000 calc(var(--portal-radius) + 1px)
+      );
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      will-change: -webkit-mask-image, mask-image;
+    }
+    .hero-nav {
+      position: absolute;
+      z-index: 5;
+      top: 5.1%;
+      left: 3.35%;
+      right: 4.7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+    .brand {
+      font-family: "Outfit", system-ui, -apple-system, sans-serif;
+      font-size: clamp(25px, 2.8vw, 42px);
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1;
+    }
+    .hero-nav .tagline { margin-left: 3vw; }
+    .hero-nav .explore { white-space: nowrap; }
+    .headline {
+      position: absolute;
+      z-index: 4;
+      left: 4.5%;
+      right: 4.5%;
+      top: 68.2%;
+      text-align: center;
+      color: var(--ink);
+      font-family: "Outfit", system-ui, -apple-system, sans-serif;
+      font-weight: 700;
+      font-size: clamp(43px, 6.65vw, 112px);
+      line-height: .96;
+      letter-spacing: -.045em;
+      white-space: nowrap;
+      transform-origin: center;
+    }
+    .scroll-cue {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      bottom: 7.2%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .scroll-cue::after {
+      content: "";
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    /* ─── INTRO ──────────────────────────────────────────────────────── */
+    .intro {
+      padding: clamp(80px, 12vw, 160px) 8vw;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8vw;
+      align-items: end;
+      border-bottom: 1px solid rgba(242,232,213,.12);
+    }
+    .intro-label {
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 24px;
+    }
+    .intro h2 {
+      font-family: "Outfit", system-ui, -apple-system, sans-serif;
+      font-weight: 700;
+      font-size: clamp(38px, 5.5vw, 80px);
+      line-height: .97;
+      letter-spacing: -.05em;
+      color: var(--paper);
+    }
+    .intro-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 28px;
+    }
+    .intro-copy {
+      font-size: 16px;
+      line-height: 1.75;
+      color: rgba(242,232,213,.62);
+      max-width: 440px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 28px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      transition: background .2s, color .2s;
+      width: fit-content;
+    }
+    .btn:hover { background: var(--gold); color: var(--ink); }
+
+    /* ─── GLOBAL NAV (appears after hero) ───────────────────────────── */
+    .global-nav {
+      position: fixed;
+      z-index: 100;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 28px 3.35% 28px 3.35%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--paper);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s ease;
+    }
+    .global-nav.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .global-nav .brand {
+      font-size: clamp(18px, 2vw, 28px);
+      letter-spacing: -.03em;
+      font-weight: 800;
+    }
+    .global-nav .tagline { margin-left: 3vw; }
+    @media (max-width: 860px) {
+      .global-nav { padding: 20px 6vw; }
+      .global-nav .tagline { display: none; }
+    }
+       All cards stack at the same position. Each card starts off-screen
+       right (translateX 100vw) and slides left to cover the previous card.
+       No horizontal scrolling track — just cards sliding in one over another.
+    ─────────────────────────────────────────────────────────────────── */
+    .services-outer {
+      position: relative;
+      /* height set by JS: 100vh per card */
+    }
+    .services-sticky {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink);
+      overflow: hidden;
+    }
+
+    /* All cards stack at the same absolute position */
+    .service-card {
+      position: absolute;
+      inset: 24px;
+      border-radius: 20px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+      background-color: var(--card-bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+      background-size: 300px 300px;
+      box-shadow: 0 8px 60px rgba(30,48,34,.35);
+      /* JS will drive translateX per card */
+      transform: translateX(100vw);
+      will-change: transform;
+    }
+
+    .card-media {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px 0 0 16px;
+    }
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-content {
+      padding: clamp(40px, 6vw, 90px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+      color: var(--ink);
+    }
+    .card-num {
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .card-content h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      font-size: clamp(32px, 4vw, 60px);
+      line-height: .97;
+      letter-spacing: -.05em;
+      color: var(--ink);
+    }
+    .card-content p {
+      font-size: 15px;
+      line-height: 1.75;
+      color: rgba(30,48,34,.58);
+      max-width: 380px;
+    }
+    .card-content .btn {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .card-content .btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    /* ─── REEL ───────────────────────────────────────────────────────── */
+    .card-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 16px 0 0 16px;
+    }
+    @media (max-width: 860px) {
+      .card-media video { border-radius: 10px 10px 0 0; }
+    }
+    .play-badge {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: rgba(30,48,34,.35);
+      transition: background .2s, opacity .2s;
+    }
+    .play-badge:hover { background: rgba(30,48,34,.12); }
+    .play-badge svg { width: 64px; height: 64px; opacity: .9; }
+
+    /* ─── STATS ──────────────────────────────────────────────────────── */
+    .stats {
+      border-top: 1px solid rgba(242,232,213,.12);
+      border-bottom: 1px solid rgba(242,232,213,.12);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--paper);
+    }
+    .stat {
+      padding: clamp(48px, 7vw, 90px) clamp(28px, 4vw, 60px);
+      border-right: 1px solid rgba(30,48,34,.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stat:last-child { border-right: none; }
+    .stat-num {
+      font-family: "Outfit", system-ui, -apple-system, sans-serif;
+      font-weight: 700;
+      font-size: clamp(42px, 5vw, 72px);
+      line-height: 1;
+      letter-spacing: -.04em;
+      color: var(--ink);
+    }
+    .stat-label {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(30,48,34,.5);
+    }
+
+    /* ─── CONTACT ────────────────────────────────────────────────────── */
+    .contact {
+      padding: clamp(80px, 10vw, 140px) 8vw;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8vw;
+      align-items: start;
+      border-top: 1px solid rgba(242,232,213,.12);
+    }
+    .contact-left {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: sticky;
+      top: 120px;
+    }
+    .contact-label {
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .contact h2 {
+      font-family: "Outfit", system-ui, -apple-system, sans-serif;
+      font-weight: 700;
+      font-size: clamp(38px, 5vw, 72px);
+      line-height: .97;
+      letter-spacing: -.05em;
+      color: var(--paper);
+    }
+    .contact-copy {
+      font-size: 15px;
+      line-height: 1.75;
+      color: rgba(242,232,213,.55);
+      max-width: 400px;
+    }
+    .contact-reassurance {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .contact-reassurance span {
+      font-size: 12px;
+      letter-spacing: .08em;
+      color: rgba(242,232,213,.4);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .contact-reassurance span::before {
+      content: '';
+      display: inline-block;
+      width: 18px;
+      height: 1px;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* form */
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid rgba(242,232,213,.15);
+      border-right: 1px solid rgba(242,232,213,.15);
+      padding: 28px 32px;
+      gap: 8px;
+      transition: background .2s;
+    }
+    .field:focus-within {
+      background: rgba(242,232,213,.04);
+    }
+    .field.full {
+      grid-column: 1 / -1;
+      border-right: none;
+    }
+    .field:last-of-type {
+      border-right: none;
+    }
+    .form-row:last-of-type .field {
+      border-bottom: none;
+    }
+    .field label {
+      font-size: 9px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      pointer-events: none;
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      background: none;
+      border: none;
+      outline: none;
+      font-family: "Outfit", system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--paper);
+      width: 100%;
+      resize: none;
+    }
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: rgba(242,232,213,.25);
+    }
+    .field select {
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .field select option {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 32px;
+      border-top: 1px solid rgba(242,232,213,.15);
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .form-footer p {
+      font-size: 11px;
+      color: rgba(242,232,213,.35);
+      line-height: 1.6;
+      max-width: 280px;
+    }
+    .btn-submit {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 32px;
+      background: var(--gold);
+      color: var(--paper);
+      font-family: "Outfit", system-ui, -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: opacity .2s, transform .15s;
+      white-space: nowrap;
+    }
+    .btn-submit:hover { opacity: .88; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+
+    @media (max-width: 860px) {
+      .contact { grid-template-columns: 1fr; gap: 48px; }
+      .contact-left { position: static; }
+      .form-row { grid-template-columns: 1fr; }
+      .field { border-right: none; }
+      .field.full { grid-column: 1; }
+    }
+    @media (max-width: 520px) {
+      .field { padding: 22px 20px; }
+      .form-footer { padding: 22px 20px; flex-direction: column; align-items: flex-start; }
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid rgba(242,232,213,.12);
+      padding: 32px 8vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: rgba(242,232,213,.4);
+    }
+    footer .brand-foot {
+      font-family: "Outfit", system-ui, -apple-system, sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -.03em;
+      color: var(--paper);
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────────────── */
+    @media (max-width: 860px) {
+      .hero { min-height: 600px; }
+      .hero-nav { top: 28px; left: 6vw; right: 6vw; font-size: 8px; }
+      .brand { font-size: 25px; }
+      .hero-nav .tagline { display: none; }
+      .drone { width: 120vw; top: 19%; }
+      .headline { top: 66%; left: 5vw; right: 5vw; white-space: normal; font-size: clamp(42px,10vw,70px); }
+      .scroll-cue { bottom: 6%; font-size: 9px; }
+      .intro { grid-template-columns: 1fr; gap: 32px; }
+      .service-card { grid-template-columns: 1fr; width: calc(100vw - 24px); height: calc(100svh - 24px); border-radius: 14px; }
+      .card-media { height: 42%; border-radius: 10px 10px 0 0; }
+      .reel { grid-template-columns: 1fr; gap: 40px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat { border-bottom: 1px solid rgba(30,48,34,.12); }
+      footer { flex-direction: column; align-items: flex-start; gap: 10px; }
+    }
+    @media (max-width: 520px) {
+      .stats { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero { height: auto; min-height: 760px; }
+      .paper-window, .scroll-cue { display: none; }
+      .portal-footage { display: none; }
+      .drone { -webkit-mask-image: none; mask-image: none; }
+      .card-curtain { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="global-nav" id="globalNav" aria-label="Site navigation">
+    <a class="brand" href="#">NUTMEG</a>
+    <span class="tagline">AERIAL MEDIA</span>
+    <a href="#contact">GET IN TOUCH ↗</a>
+  </nav>
+
+  <main>
+
+    <!-- ── HERO ────────────────────────────────────────────────────────── -->
+    <section class="hero" id="hero" aria-label="Nutmeg Aerial Media">
+      <video
+        class="portal-footage"
+        id="portalFootage"
+        src="img/skater.mp4"
+        autoplay loop muted playsinline
+        aria-label="Aerial footage reel"
+      ></video>
+
+      <svg class="paper-window" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <mask id="paperMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+            <rect width="1600" height="900" fill="white"/>
+            <circle id="portalAperture" cx="800" cy="427" r="121" fill="black"/>
+          </mask>
+        </defs>
+        <rect width="1600" height="900" mask="url(#paperMask)"/>
+      </svg>
+
+      <img class="drone" id="drone" src="assets/drone.webp" alt="Drone with a central camera lens">
+
+      <nav class="hero-nav" aria-label="Main navigation">
+        <a class="brand" href="#">NUTMEG</a>
+        <span class="tagline">AERIAL MEDIA</span>
+        <a class="explore" href="#services">OUR WORK ↗</a>
+      </nav>
+
+      <h1 class="headline" id="headline">The world from above.</h1>
+      <div class="scroll-cue" id="scrollCue">SCROLL INTO FOCUS</div>
+    </section>
+
+    <!-- ── INTRO ───────────────────────────────────────────────────────── -->
+    <section class="intro" id="about">
+      <div>
+        <p class="intro-label">About Nutmeg</p>
+        <h2>Cinematic aerial vision for bold brands.</h2>
+      </div>
+      <div class="intro-body">
+        <p class="intro-copy">We fly where cameras can't follow. Nutmeg Aerial Media produces high-altitude cinematography, survey-grade mapping, and live broadcast feeds — giving directors, architects, and event producers a perspective no ground crew can match.</p>
+        <a class="btn" href="#contact">Work with us ↗</a>
+      </div>
+    </section>
+
+    <!-- ── SERVICES — stacked cards ────────────────────────────────────── -->
+    <div class="services-outer" id="services">
+      <div class="services-sticky" id="servicesSticky">
+
+        <article class="service-card" id="card-0">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1473968512647-3e447244af8f?auto=format&fit=crop&w=1400&q=85" alt="Drone capturing cinematic aerial footage" loading="lazy">
+          </div>
+          <div class="card-content">
+            <p class="card-num">01 / Services</p>
+            <h3>Aerial Cinematography</h3>
+            <p>From sweeping establishing shots to precision close-follow manoeuvres, we deliver broadcast-ready 6K footage for film, TV, advertising, and music video productions.</p>
+            <a class="btn" href="#contact">Get a quote ↗</a>
+          </div>
+        </article>
+
+        <article class="service-card" id="card-1">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1508444845599-5c89863b1c44?auto=format&fit=crop&w=1400&q=85" alt="Aerial survey and photogrammetry mapping" loading="lazy">
+          </div>
+          <div class="card-content">
+            <p class="card-num">02 / Services</p>
+            <h3>Survey &amp; Mapping</h3>
+            <p>Sub-centimetre photogrammetry and LiDAR surveys for construction, land management, and infrastructure inspection. Accurate data, fast turnaround.</p>
+            <a class="btn" href="#contact">Get a quote ↗</a>
+          </div>
+        </article>
+
+        <article class="service-card" id="card-2">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1511447333015-45b65e60f6d5?auto=format&fit=crop&w=1400&q=85" alt="Live drone broadcast at concert event" loading="lazy">
+          </div>
+          <div class="card-content">
+            <p class="card-num">03 / Services</p>
+            <h3>Live Event Broadcast</h3>
+            <p>Real-time aerial feeds for sport, concerts, and festivals. Encrypted low-latency links direct to your production truck or streaming platform.</p>
+            <a class="btn" href="#contact">Get a quote ↗</a>
+          </div>
+        </article>
+
+        <article class="service-card" id="card-3">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1486718448742-163732cd1544?auto=format&fit=crop&w=1400&q=85" alt="Aerial photography of modern architecture and real estate" loading="lazy">
+          </div>
+          <div class="card-content">
+            <p class="card-num">04 / Services</p>
+            <h3>Real Estate &amp; Architecture</h3>
+            <p>Compelling stills and video for property listings, architectural portfolios, and development marketing — turning any site into a landmark from the air.</p>
+            <a class="btn" href="#contact">Get a quote ↗</a>
+          </div>
+        </article>
+
+        <article class="service-card" id="card-reel">
+          <div class="card-media">
+            <video id="reelVideo" src="img/skater.mp4" loop muted playsinline preload="metadata"></video>
+            <div class="play-badge" id="playBadge" role="button" aria-label="Play showreel" tabindex="0">
+              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="32" r="31" stroke="#f2e8d5" stroke-width="1.5"/>
+                <polygon points="26,20 48,32 26,44" fill="#f2e8d5"/>
+              </svg>
+            </div>
+          </div>
+          <div class="card-content">
+            <p class="card-num">Showreel</p>
+            <h3>See our work in motion.</h3>
+            <p>Every frame tells a story from a vantage point most people never reach. This is what we do every day.</p>
+            <a class="btn" href="#contact">Commission a project ↗</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+
+
+
+    <!-- ── CONTACT ───────────────────────────────────────────────────────── -->
+    <section class="contact" id="contact">
+
+      <div class="contact-left">
+        <p class="contact-label">Get in touch</p>
+        <h2>Let's plan your shoot.</h2>
+        <p class="contact-copy">Tell us what you're working on and we'll put together a tailored flight plan — usually within 24 hours.</p>
+        <div class="contact-reassurance">
+          <span>No obligation quote</span>
+          <span>Response within 24 hours</span>
+          <span>Available worldwide</span>
+        </div>
+      </div>
+
+      <form class="contact-form" name="contact" action="#" method="POST">
+
+        <div class="form-row">
+          <div class="field">
+            <label for="f-name">Your name</label>
+            <input id="f-name" name="name" type="text" placeholder="Jane Smith" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="f-email">Email address</label>
+            <input id="f-email" name="email" type="email" placeholder="jane@studio.com" autocomplete="email" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="f-service">Service</label>
+            <select id="f-service" name="service" required>
+              <option value="" disabled selected>What do you need?</option>
+              <option>Aerial Cinematography</option>
+              <option>Survey &amp; Mapping</option>
+              <option>Live Event Broadcast</option>
+              <option>Real Estate &amp; Architecture</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-location">Shoot location</label>
+            <input id="f-location" name="location" type="text" placeholder="City or country">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field full">
+            <label for="f-message">Tell us about your project</label>
+            <textarea id="f-message" name="message" rows="5" placeholder="Dates, brief, any special requirements…"></textarea>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <p>We'll never share your details. Expect a reply from a real person, not a bot.</p>
+          <button class="btn-submit" type="submit">Send enquiry ↗</button>
+        </div>
+
+      </form>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <span class="brand-foot">NUTMEG</span>
+    <span>Aerial Media</span>
+    <span>© 2026 Nutmeg Aerial Media. All rights reserved.</span>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+  (() => {
+    /* ── Hero portal ──────────────────────────────────────────────────── */
+    const hero     = document.querySelector('#hero');
+    const footage  = document.querySelector('#portalFootage');
+    const aperture = document.querySelector('#portalAperture');
+    const cue      = document.querySelector('#scrollCue');
+    const headline = document.querySelector('#headline');
+    const drone    = document.querySelector('#drone');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const lens   = { x: 928, y: 365, radius: 119, imageWidth: 1856, imageHeight: 544 };
+    const portal = { radius: lens.radius + 2 };
+
+    const updatePortal = () => {
+      const rect          = drone.getBoundingClientRect();
+      const renderedScale = rect.width / lens.imageWidth;
+      const screenRadius  = portal.radius * renderedScale;
+      const screenX       = rect.left + rect.width  * (lens.x / lens.imageWidth);
+      const screenY       = rect.top  + rect.height * (lens.y / lens.imageHeight);
+
+      aperture.setAttribute('cx', screenX * (1600 / window.innerWidth));
+      aperture.setAttribute('cy', screenY * (900  / window.innerHeight));
+      aperture.setAttribute('r',  screenRadius * (1600 / window.innerWidth));
+
+      document.documentElement.style.setProperty('--portal-radius', `${screenRadius}px`);
+      drone.style.setProperty('--lens-x',        `${(lens.x / lens.imageWidth)  * 100}%`);
+      drone.style.setProperty('--lens-y',        `${(lens.y / lens.imageHeight) * 100}%`);
+      drone.style.setProperty('--portal-radius', `${screenRadius}px`);
+      footage.style.transformOrigin =
+        `${(screenX / window.innerWidth) * 100}% ${(screenY / window.innerHeight) * 100}%`;
+    };
+
+    if (!reduceMotion && window.gsap && window.ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+      updatePortal();
+
+      const heroTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: hero,
+          start: 'top top',
+          end:   '+=200%',
+          scrub: 0.65,
+          pin:   true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onRefresh: updatePortal
+        }
+      });
+
+      const heroNav = document.querySelector('.hero-nav');
+
+      heroTl
+        .to(portal,  { radius: 1900, ease: 'none', onUpdate: updatePortal }, 0)
+        .to(footage, { scale: 2.6,   ease: 'none' }, 0)
+        .to(heroNav, { color: '#f2e8d5', ease: 'none' }, 0)
+        .to([headline, cue], { autoAlpha: 0, ease: 'none' }, 0.12)
+        .to(drone,   { autoAlpha: 0, ease: 'none' }, 0.985);
+
+      window.addEventListener('resize', () => { updatePortal(); ScrollTrigger.refresh(); }, { passive: true });
+      if (!drone.complete) drone.addEventListener('load', updatePortal, { once: true });
+    } else {
+      updatePortal();
+    }
+
+    /* Autoplay portal video */
+    if (footage && footage.paused) {
+      footage.play().catch(() => {
+        document.addEventListener('pointerdown', () => footage.play(), { once: true });
+      });
+    }
+
+    /* ── Global nav — show after hero unpins ─────────────────────────── */
+    const globalNav = document.querySelector('#globalNav');
+    if (globalNav) {
+      const heroEl = document.querySelector('#hero');
+      const obs = new IntersectionObserver(
+        ([entry]) => globalNav.classList.toggle('visible', !entry.isIntersecting),
+        { threshold: 0 }
+      );
+      obs.observe(heroEl);
+    }
+
+    /* ── Services — stacked cards ─────────────────────────────────────────
+      Card 0 starts at translateX(0) — visible.
+      Cards 1-3 start at translateX(100vw) — off-screen right.
+      Each card slides left to translateX(0) over its own scroll band,
+      landing exactly on top of the previous card — no gap, no flash.
+      z-index increases per card so each one covers the last.
+    ──────────────────────────────────────────────────────────────────────── */
+    if (!reduceMotion && window.gsap && window.ScrollTrigger) {
+      const CARDS = document.querySelectorAll('.service-card');
+      const COUNT = CARDS.length;
+      const outer = document.querySelector('.services-outer');
+
+      outer.style.height = `${COUNT * 100}vh`;
+
+      /* Card 0 sits in place, fully visible from the start */
+      gsap.set(CARDS[0], { x: 0, zIndex: 1 });
+
+      /* Pin the sticky wrapper for the full scroll duration */
+      ScrollTrigger.create({
+        trigger: outer,
+        start: 'top top',
+        end:   () => `+=${(COUNT - 1) * window.innerHeight}`,
+        pin:   '#servicesSticky',
+        invalidateOnRefresh: true
+      });
+
+      /* Cards 1–N start off-screen right and slide in one by one */
+      CARDS.forEach((card, i) => {
+        if (i === 0) return;
+
+        gsap.set(card, { x: '100vw', zIndex: i + 1 });
+
+        gsap.to(card, {
+          x: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: outer,
+            start:  () => `top+=${(i - 1) * window.innerHeight} top`,
+            end:    () => `top+=${i * window.innerHeight} top`,
+            scrub:  0.6,
+            invalidateOnRefresh: true
+          }
+        });
+      });
+
+      window.addEventListener('resize', () => {
+        outer.style.height = `${COUNT * 100}vh`;
+        ScrollTrigger.refresh();
+      }, { passive: true });
+    }
+
+    const reelVideo = document.querySelector('#reelVideo');
+    const playBadge = document.querySelector('#playBadge');
+
+    if (reelVideo && playBadge) {
+      const toggle = () => {
+        if (reelVideo.paused) {
+          reelVideo.play();
+          playBadge.style.opacity = '0';
+        } else {
+          reelVideo.pause();
+          playBadge.style.opacity = '1';
+        }
+      };
+      playBadge.addEventListener('click',   toggle);
+      playBadge.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') toggle(); });
+    }
+
+  })();
+  </script>
+</body>
+</html>
